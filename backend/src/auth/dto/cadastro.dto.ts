@@ -1,4 +1,11 @@
-import { IsString, IsNotEmpty, MaxLength, IsEmail, MinLength, IsEnum } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  MaxLength,
+  IsEmail,
+  MinLength,
+  IsEnum,
+} from 'class-validator';
 import { PerfilUsuario } from '@prisma/client';
 
 export class CadastroDto {
