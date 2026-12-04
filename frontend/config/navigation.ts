@@ -1,12 +1,6 @@
-import {
-    LayoutDashboard,
-    Users,
-    FileText,
-    Settings,
-    type LucideIcon,
-} from "lucide-react";
+import { ClipboardList, History, Truck, type LucideIcon } from "lucide-react";
 
-export type UserRole = "ADMIN" | "OPERADOR" | "USUARIO";
+export type UserRole = "MORADOR" | "CATADOR";
 
 export interface NavItem {
     label: string;
@@ -16,30 +10,9 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-    {
-        label: "Dashboard",
-        href: "/dashboard",
-        icon: LayoutDashboard,
-        roles: ["ADMIN", "OPERADOR", "USUARIO"],
-    },
-    {
-        label: "Usuários",
-        href: "/usuarios",
-        icon: Users,
-        roles: ["ADMIN"],
-    },
-    {
-        label: "Relatórios",
-        href: "/relatorios",
-        icon: FileText,
-        roles: ["ADMIN", "OPERADOR"],
-    },
-    {
-        label: "Configurações",
-        href: "/configuracoes",
-        icon: Settings,
-        roles: ["ADMIN"],
-    },
+    { label: "Minhas coletas", href: "/morador/coletas", icon: ClipboardList, roles: ["MORADOR"] },
+    { label: "Coletas disponíveis", href: "/catador/coletas", icon: Truck, roles: ["CATADOR"] },
+    { label: "Meu histórico", href: "/catador/historico", icon: History, roles: ["CATADOR"] },
 ];
 
 export function getNavByRole(role: UserRole): NavItem[] {
@@ -52,4 +25,8 @@ export function canAccessRoute(role: UserRole, pathname: string): boolean {
     );
     if (!match) return true;
     return match.roles.includes(role);
+}
+
+export function paginaInicial(role: UserRole): string {
+    return role === 'CATADOR' ? '/catador/coletas' : '/morador/coletas';
 }
