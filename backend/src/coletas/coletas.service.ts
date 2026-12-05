@@ -35,4 +35,14 @@ export class ColetasService {
       },
     });
   }
+
+  async listarDoMorador(moradorId: number) {
+    return this.prisma.coleta.findMany({
+      where: { moradorId },
+      orderBy: { criadaEm: 'desc' },
+      include: {
+        materiais: { include: { material: true } },
+      },
+    });
+  }
 }
