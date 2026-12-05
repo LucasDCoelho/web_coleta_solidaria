@@ -100,10 +100,10 @@ const pontos = [
   {
     nome: 'CATPICI',
     tipo: TipoPonto.COOPERATIVA,
-    endereco: 'TODO: confirmar endereço', // TODO equipe
+    endereco: 'Rua Joaquim Manuel de Macedo, 129',
     bairro: 'Pici',
-    telefone: null,
-    horario: null,
+    telefone: '(85) 98501-8340',
+    horario: 'segunda a sábado, das 8h às 12h e das 14h às 17h',
     materiaisAceitos: null,
     site: null,
   },
