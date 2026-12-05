@@ -4,6 +4,8 @@ import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import type { UserRole } from "@/config/navigation";
+import { LogOut } from "lucide-react";
+import { useAuth } from "@/lib/auth-context";
 
 interface HeaderProps {
     userName: string;
@@ -12,6 +14,7 @@ interface HeaderProps {
 }
 
 export function Header({ userName, role, onOpenMenu }: HeaderProps) {
+    const { logout } = useAuth();
     return (
         <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-card px-4 md:px-6">
             <div className="flex items-center gap-3">
@@ -30,8 +33,11 @@ export function Header({ userName, role, onOpenMenu }: HeaderProps) {
             </div>
 
             <div className="flex items-center gap-3">
-                <span className="text-sm font-medium text-foreground">{userName}</span>
-            </div>
+    <span className="text-sm font-medium text-foreground">{userName}</span>
+   <Button variant="ghost" size="icon" onClick={logout} aria-label="Sair">
+        <LogOut className="h-4 w-4" />
+    </Button>
+</div>
         </header>
     );
 }
