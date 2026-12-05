@@ -1,4 +1,12 @@
-import { IsString, IsNotEmpty, MaxLength, IsEmail, MinLength, IsIn } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  MaxLength,
+  IsEmail,
+  MinLength,
+  IsEnum,
+} from 'class-validator';
+import { PerfilUsuario } from '@prisma/client';
 
 export class CadastroDto {
   @IsString()
@@ -11,6 +19,6 @@ export class CadastroDto {
   @IsNotEmpty()
   @MinLength(6)
   senha: string;
-  @IsIn(['MORADOR', 'CATADOR'])
-  perfil: string;
+  @IsEnum(PerfilUsuario)
+  perfil: PerfilUsuario;
 }
