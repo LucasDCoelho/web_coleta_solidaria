@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatusBadge, type StatusVariant } from '@/components/ui/status-badge';
 import {
     Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -24,6 +24,7 @@ interface Coleta {
     bairro: string;
     dataHoraPreferida: string;
     status: StatusColeta;
+    pontos: number; // RF13
     materiais: { material: { nome: string } }[];
 }
 
@@ -69,12 +70,24 @@ export default function MinhasColetasPage() {
             .finally(() => setCarregando(false));
     }, []);
 
+    // RF13: soma dos pontos de todas as coletas do morador
+    let totalPontos = 0;
+    for (const c of coletas) {
+        totalPontos += c.pontos;
+    }
+
     return (
         <PageContainer
             title="Minhas coletas"
             description="Acompanhe o status das coletas que você agendou."
             actions={<Link href="/morador/coletas/nova" className={buttonVariants()}>Agendar coleta</Link>}
         >
+            {/* RF13 */}
+            <Card>
+                <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Meus pontos</CardTitle></CardHeader>
+                <CardContent><p className="text-2xl font-bold">{totalPontos}</p></CardContent>
+            </Card>
+
             <Card>
                 <CardContent>
                     {carregando && <p className="text-sm text-muted-foreground">Carregando...</p>}
@@ -101,6 +114,7 @@ export default function MinhasColetasPage() {
                                     <TableHead>Endereço</TableHead>
                                     <TableHead>Materiais</TableHead>
                                     <TableHead>Status</TableHead>
+                                    <TableHead>Pontos</TableHead>
                                     <TableHead className="text-right">Ações</TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -113,6 +127,7 @@ export default function MinhasColetasPage() {
                                         <TableCell>
                                             <StatusBadge status={STATUS[c.status].variante} label={STATUS[c.status].label} />
                                         </TableCell>
+                                        <TableCell>{c.status === 'CONCLUIDA' ? c.pontos : '-'}</TableCell>
                                         <TableCell className="text-right">
                                             {c.status === 'PENDENTE' && (
                                                 <Button variant="destructive" size="sm" onClick={() => setColetaParaCancelar(c)}>
