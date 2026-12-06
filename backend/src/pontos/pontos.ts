@@ -3,13 +3,15 @@ export interface ItemPontuacao {
     pesoKg: number;
 }
 
-/**
- * Calcula os pontos de uma coleta concluída.
- * Deve retornar um número inteiro maior ou igual a zero.
- *
- * TODO RF13 (Myrla): substituir pela regra de pontuação definitiva.
- */
+const PONTOS_POR_COLETA = 10;
+const PONTOS_POR_KG = 1;
+
+/** RF13: Regra-10 pontos por coleta concluída + 1 ponto por kg (arredondado para baixo). */
+
 export function calcularPontos(itens: ItemPontuacao[]): number {
-    void itens;
-    return 0;
+    let pesoTotal = 0;
+    for(const item of itens){
+        pesoTotal += item.pesoKg;
+    }
+    return Math.floor(PONTOS_POR_COLETA + pesoTotal * PONTOS_POR_KG);
 }
