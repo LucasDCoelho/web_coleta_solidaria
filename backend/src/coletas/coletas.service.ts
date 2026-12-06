@@ -91,4 +91,28 @@ export class ColetasService {
       },
     });
   }
+
+  async aceitar(id: number, catadorId: number) {
+    const { count } = await this.prisma.coleta.updateMany({
+      where: { id, status: 'PENDENTE' },
+      data: { status: 'ACEITA', catadorId, aceitaEm: new Date() },
+    });
+
+    if (count === 0) {
+      const coleta = await this.prisma.coleta.findUnique({ where: { id } });
+
+      if (!coleta) {
+        throw new NotFoundException('Coleta não encontrada');
+      }
+      if (coleta.status === 'CANCELADA') {
+        throw new ConflictException('Esta coleta foi cancelada pelo morador');
+      }
+      throw new ConflictException('Esta coleta já foi aceita por outro catador');
+    }
+
+    return this.prisma.coleta.findUnique({
+      where: { id },
+      include: { materiais: { include: { material: true } } },
+    });
+  }
 }

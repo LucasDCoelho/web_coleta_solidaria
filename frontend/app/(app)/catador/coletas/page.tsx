@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/table';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
+import { toast } from 'sonner'; // RF09
 import { api, ApiError } from '@/lib/api';
 
 interface Coleta {
@@ -30,6 +31,7 @@ export default function ColetasDisponiveisPage() {
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState('');
     const [bairro, setBairro] = useState('');
+    const [aceitandoId, setAceitandoId] = useState<number | null>(null); // RF09
 
     function buscar(filtro: string) {
         const query = filtro.trim() ? `?bairro=${encodeURIComponent(filtro.trim())}` : '';
@@ -59,6 +61,25 @@ export default function ColetasDisponiveisPage() {
     function limpar() {
         setBairro('');
         carregar('');
+    }
+
+    // RF09
+    async function aceitar(id: number) {
+        setAceitandoId(id);
+        try {
+            await api(`/coletas/${id}/aceitar`, { method: 'PATCH' });
+            setColetas((prev) => prev.filter((c) => c.id !== id));
+            toast.success('Coleta aceita! Ela agora está com você.');
+        } catch (e) {
+            if (e instanceof ApiError && e.status === 409) {
+                toast.error(e.message);
+                carregar(bairro);
+            } else {
+                toast.error(e instanceof ApiError ? e.message : 'Não foi possível aceitar a coleta');
+            }
+        } finally {
+            setAceitandoId(null);
+        }
     }
 
     return (
@@ -107,6 +128,7 @@ export default function ColetasDisponiveisPage() {
                                     <TableHead>Endereço</TableHead>
                                     <TableHead>Bairro</TableHead>
                                     <TableHead>Materiais</TableHead>
+                                    <TableHead className="text-right">Ações</TableHead>{/* RF09 */}
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -116,6 +138,16 @@ export default function ColetasDisponiveisPage() {
                                         <TableCell>{c.logradouro}, {c.numero}</TableCell>
                                         <TableCell>{c.bairro}</TableCell>
                                         <TableCell>{c.materiais.map((m) => m.material.nome).join(', ')}</TableCell>
+                                        {/* RF09 */}
+                                        <TableCell className="text-right">
+                                            <Button
+                                                size="sm"
+                                                onClick={() => aceitar(c.id)}
+                                                disabled={aceitandoId !== null}
+                                            >
+                                                {aceitandoId === c.id ? 'Aceitando...' : 'Aceitar'}
+                                            </Button>
+                                        </TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>
