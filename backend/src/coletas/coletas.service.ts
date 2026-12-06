@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CriarColetaDto } from './dto/criar-coleta.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -43,6 +43,36 @@ export class ColetasService {
       include: {
         materiais: { include: { material: true } },
       },
+    });
+  }
+
+  async cancelar(id: number, moradorId: number) {
+    const coleta = await this.prisma.coleta.findUnique({ where: { id } });
+
+    if (!coleta) {
+      throw new NotFoundException('Coleta não encontrada');
+    }
+
+    if (coleta.moradorId !== moradorId) {
+      throw new ForbiddenException('Você não pode cancelar a coleta de outro morador');
+    }
+
+    if (coleta.status !== 'PENDENTE') {
+      throw new ConflictException('Só é possível cancelar coletas pendentes');
+    }
+
+    const { count } = await this.prisma.coleta.updateMany({
+      where: { id, status: 'PENDENTE' },
+      data: { status: 'CANCELADA' },
+    });
+
+    if (count === 0) {
+      throw new ConflictException('Só é possível cancelar coletas pendentes');
+    }
+
+    return this.prisma.coleta.findUnique({
+      where: { id },
+      include: { materiais: { include: { material: true } } },
     });
   }
 }
