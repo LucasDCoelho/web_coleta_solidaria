@@ -1,6 +1,8 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CriarColetaDto } from './dto/criar-coleta.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { ConcluirColetaDto } from './dto/concluir-coleta.dto.js';
+import { calcularPontos } from '../pontos/pontos.js';
 
 @Injectable()
 export class ColetasService {
@@ -113,6 +115,71 @@ export class ColetasService {
     return this.prisma.coleta.findUnique({
       where: { id },
       include: { materiais: { include: { material: true } } },
+    });
+  }
+
+  async listarAceitasDoCatador(catadorId: number) {
+    return this.prisma.coleta.findMany({
+      where: { catadorId, status: 'ACEITA' },
+      orderBy: { dataHoraPreferida: 'asc' },
+      include: {
+        materiais: { include: { material: true } },
+        morador: { select: { nome: true } },
+      },
+    });
+  }
+
+  async concluir(id: number, dto: ConcluirColetaDto, catadorId: number) {
+    const coleta = await this.prisma.coleta.findUnique({
+      where: { id },
+      include: { materiais: { include: { material: true } } },
+    });
+
+    if (!coleta) {
+      throw new NotFoundException('Coleta não encontrada');
+    }
+    if (coleta.catadorId !== catadorId) {
+      throw new ForbiddenException('Só o catador que aceitou a coleta pode concluí-la');
+    }
+    if (coleta.status !== 'ACEITA') {
+      throw new ConflictException('Só é possível concluir coletas aceitas');
+    }
+
+    const materiaisDaColeta = new Set(coleta.materiais.map((cm) => cm.materialId));
+    const todosPertencem = dto.pesos.every((p) => materiaisDaColeta.has(p.materialId));
+
+    if (dto.pesos.length !== materiaisDaColeta.size || !todosPertencem) {
+      throw new BadRequestException('Informe o peso de cada material da coleta, e somente deles');
+    }
+
+    const pesoPorMaterial = new Map(dto.pesos.map((p) => [p.materialId, p.pesoKg]));
+    const itens = coleta.materiais.map((cm) => ({
+      codigo: cm.material.codigo,
+      pesoKg: pesoPorMaterial.get(cm.materialId)!,
+    }));
+    const pontos = Math.max(0, Math.round(calcularPontos(itens)));
+
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.coleta.updateMany({
+        where: { id, catadorId, status: 'ACEITA' },
+        data: { status: 'CONCLUIDA', concluidaEm: new Date(), pontos },
+      });
+
+      if (count === 0) {
+        throw new ConflictException('Esta coleta não está mais em andamento');
+      }
+
+      for (const p of dto.pesos) {
+        await tx.coletaMaterial.update({
+          where: { coletaId_materialId: { coletaId: id, materialId: p.materialId } },
+          data: { pesoKg: p.pesoKg },
+        });
+      }
+
+      return tx.coleta.findUnique({
+        where: { id },
+        include: { materiais: { include: { material: true } } },
+      });
     });
   }
 }

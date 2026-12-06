@@ -5,6 +5,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { PerfisGuard } from '../auth/guards/perfis.guard.js';
 import { Perfis } from '../auth/decorators/perfis.decorator.js';
 import { UsuarioAtual, type UsuarioToken } from '../auth/decorators/usuario-atual.decorator.js';
+import { ConcluirColetaDto } from './dto/concluir-coleta.dto.js';
 
 @Controller('coletas')
 export class ColetasController {
@@ -49,5 +50,23 @@ export class ColetasController {
     @UsuarioAtual() usuario: UsuarioToken,
   ) {
     return this.coletasService.aceitar(id, usuario.sub);
+  }
+
+  @Get('aceitas')
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis('CATADOR')
+  listarAceitas(@UsuarioAtual() usuario: UsuarioToken) {
+    return this.coletasService.listarAceitasDoCatador(usuario.sub);
+  }
+
+  @Patch(':id/concluir')
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis('CATADOR')
+  concluir(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ConcluirColetaDto,
+    @UsuarioAtual() usuario: UsuarioToken,
+  ) {
+    return this.coletasService.concluir(id, dto, usuario.sub);
   }
 }
