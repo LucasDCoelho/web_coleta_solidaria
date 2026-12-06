@@ -75,4 +75,20 @@ export class ColetasService {
       include: { materiais: { include: { material: true } } },
     });
   }
+
+
+  async listarDisponiveis(bairro?: string) {
+    const filtroBairro = bairro?.trim();
+
+    return this.prisma.coleta.findMany({
+      where: {
+        status: 'PENDENTE',
+        ...(filtroBairro && { bairro: filtroBairro }),
+      },
+      orderBy: { dataHoraPreferida: 'asc' },
+      include: {
+        materiais: { include: { material: true } },
+      },
+    });
+  }
 }
