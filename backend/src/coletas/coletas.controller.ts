@@ -40,4 +40,14 @@ export class ColetasController {
   listarDisponiveis(@Query('bairro') bairro?: string) {
     return this.coletasService.listarDisponiveis(bairro);
   }
+
+  @Patch(':id/aceitar')
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis('CATADOR')
+  aceitar(
+    @Param('id', ParseIntPipe) id: number,
+    @UsuarioAtual() usuario: UsuarioToken,
+  ) {
+    return this.coletasService.aceitar(id, usuario.sub);
+  }
 }
