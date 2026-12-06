@@ -129,6 +129,45 @@ export class ColetasService {
     });
   }
 
+    async historicoDoCatador(catadorId: number) {
+    const coletas = await this.prisma.coleta.findMany({
+      where: { catadorId, status: 'CONCLUIDA' },
+      orderBy: { concluidaEm: 'desc' },
+      include: {
+        materiais: { include: { material: true } },
+        morador: { select: { nome: true } },
+      },
+    });
+
+    let pesoTotalKg = 0;
+    let pontosTotal = 0;
+    const porMaterial = new Map<string, { nome: string; pesoKg: number }>();
+
+    for (const coleta of coletas) {
+      pontosTotal += coleta.pontos; 
+
+      for (const item of coleta.materiais) {
+        const peso = Number(item.pesoKg ?? 0);
+        pesoTotalKg += peso;     
+
+        const atual = porMaterial.get(item.material.codigo) ?? { nome: item.material.nome, pesoKg: 0 };
+        atual.pesoKg += peso;    
+
+        porMaterial.set(item.material.codigo, atual);
+      }
+    }
+
+    return {
+      totais: {
+        coletas: coletas.length,
+        pesoKg: pesoTotalKg,
+        pontos: pontosTotal,
+        porMaterial: [...porMaterial.values()],
+      },
+      coletas,
+    };
+  }
+
   async concluir(id: number, dto: ConcluirColetaDto, catadorId: number) {
     const coleta = await this.prisma.coleta.findUnique({
       where: { id },

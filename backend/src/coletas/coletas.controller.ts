@@ -58,6 +58,12 @@ export class ColetasController {
   listarAceitas(@UsuarioAtual() usuario: UsuarioToken) {
     return this.coletasService.listarAceitasDoCatador(usuario.sub);
   }
+  @Get('historico')
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis('CATADOR')
+  historico(@UsuarioAtual() usuario: UsuarioToken) {
+    return this.coletasService.historicoDoCatador(usuario.sub);
+  }
 
   @Patch(':id/concluir')
   @UseGuards(JwtAuthGuard, PerfisGuard)
