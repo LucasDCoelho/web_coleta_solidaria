@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { PageContainer } from '@/components/layout/page-container';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { StatusBadge, type StatusVariant } from '@/components/ui/status-badge';
 import {
@@ -12,6 +12,8 @@ import {
 import { api, ApiError } from '@/lib/api';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
+import { toast } from 'sonner';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 type StatusColeta = 'PENDENTE' | 'ACEITA' | 'CONCLUIDA' | 'CANCELADA';
 
@@ -40,6 +42,25 @@ export default function MinhasColetasPage() {
     const [coletas, setColetas] = useState<Coleta[]>([]);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState('');
+    const [coletaParaCancelar, setColetaParaCancelar] = useState<Coleta | null>(null);
+    const [cancelando, setCancelando] = useState(false);
+
+    async function confirmarCancelamento() {
+        if (!coletaParaCancelar) return;
+        setCancelando(true);
+        try {
+            const atualizada = await api<Coleta>(`/coletas/${coletaParaCancelar.id}/cancelar`, {
+                method: 'PATCH',
+            });
+            setColetas((prev) => prev.map((c) => (c.id === atualizada.id ? atualizada : c)));
+            toast.success('Coleta cancelada');
+            setColetaParaCancelar(null);
+        } catch (e) {
+            toast.error(e instanceof ApiError ? e.message : 'Não foi possível cancelar a coleta');
+        } finally {
+            setCancelando(false);
+        }
+    }
 
     useEffect(() => {
         api<Coleta[]>('/coletas/minhas')
@@ -80,6 +101,7 @@ export default function MinhasColetasPage() {
                                     <TableHead>Endereço</TableHead>
                                     <TableHead>Materiais</TableHead>
                                     <TableHead>Status</TableHead>
+                                    <TableHead className="text-right">Ações</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -91,6 +113,13 @@ export default function MinhasColetasPage() {
                                         <TableCell>
                                             <StatusBadge status={STATUS[c.status].variante} label={STATUS[c.status].label} />
                                         </TableCell>
+                                        <TableCell className="text-right">
+                                            {c.status === 'PENDENTE' && (
+                                                <Button variant="destructive" size="sm" onClick={() => setColetaParaCancelar(c)}>
+                                                    Cancelar
+                                                </Button>
+                                            )}
+                                        </TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>
@@ -98,6 +127,33 @@ export default function MinhasColetasPage() {
                     )}
                 </CardContent>
             </Card>
+            <Dialog
+                open={coletaParaCancelar !== null}
+                onOpenChange={(aberto) => { if (!aberto && !cancelando) setColetaParaCancelar(null); }}
+            >
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Cancelar coleta?</DialogTitle>
+                        <DialogDescription>
+                            {coletaParaCancelar && (
+                                <>
+                                    Coleta de {formatarData(coletaParaCancelar.dataHoraPreferida)} em{' '}
+                                    {coletaParaCancelar.logradouro}, {coletaParaCancelar.numero}.
+                                    Essa ação não pode ser desfeita.
+                                </>
+                            )}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setColetaParaCancelar(null)} disabled={cancelando}>
+                            Voltar
+                        </Button>
+                        <Button variant="destructive" onClick={confirmarCancelamento} disabled={cancelando}>
+                            {cancelando ? 'Cancelando...' : 'Cancelar coleta'}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </PageContainer>
     );
 }

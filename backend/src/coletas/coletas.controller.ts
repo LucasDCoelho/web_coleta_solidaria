@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseGuards, Get } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Get, Patch, Param, ParseIntPipe } from '@nestjs/common';
 import { ColetasService } from './coletas.service.js';
 import { CriarColetaDto } from './dto/criar-coleta.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
@@ -22,5 +22,15 @@ export class ColetasController {
   @Perfis('MORADOR')
   listarMinhas(@UsuarioAtual() usuario: UsuarioToken) {
     return this.coletasService.listarDoMorador(usuario.sub);
+  }
+
+  @Patch(':id/cancelar')
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis('MORADOR')
+  cancelar(
+    @Param('id', ParseIntPipe) id: number,
+    @UsuarioAtual() usuario: UsuarioToken,
+  ) {
+    return this.coletasService.cancelar(id, usuario.sub);
   }
 }
