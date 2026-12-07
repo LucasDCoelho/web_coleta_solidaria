@@ -5,13 +5,15 @@ import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CatalogoModule } from './catalogo/catalogo.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { ImpactoModule } from './impacto/impacto.module.js';
 
 @Module({
-  imports: [
+    imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     AuthModule,
     PrismaModule,
     CatalogoModule,
+    ImpactoModule,
   ],
   controllers: [AppController],
   providers: [AppService],
