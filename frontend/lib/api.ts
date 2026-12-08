@@ -1,4 +1,5 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+// Na Vercel front e API dividem o domínio, então o padrão é o caminho relativo /api.
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "/api";
 
 export class ApiError extends Error {
     constructor(public status: number, message: string) {

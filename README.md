@@ -51,7 +51,7 @@ npx prisma db seed          # materiais do guia, cooperativas e pontos de coleta
 npm run start:dev
 ```
 
-A API fica em `http://localhost:3333`.
+A API fica em `http://localhost:3333/api`.
 
 ### 3. Frontend
 
@@ -91,7 +91,7 @@ npm test
 
 | Variável | Descrição | Exemplo |
 |---|---|---|
-| `NEXT_PUBLIC_API_URL` | Endereço da API | `http://localhost:3333` |
+| `NEXT_PUBLIC_API_URL` | Endereço da API | `http://localhost:3333/api` |
 
 Os arquivos `.env` com valores reais não são versionados. Use os arquivos `.env.example` como modelo.
 
