@@ -7,6 +7,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { ColetasModule } from './coletas/coletas.module.js';
 import { CatalogoModule } from './catalogo/catalogo.module.js';
 import { ImpactoModule } from './impacto/impacto.module.js';
+import { IaModule } from './ia/ia.module.js';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { ImpactoModule } from './impacto/impacto.module.js';
     ColetasModule,
     CatalogoModule,
     ImpactoModule,
+    IaModule,
   ],
   controllers: [AppController],
   providers: [AppService],

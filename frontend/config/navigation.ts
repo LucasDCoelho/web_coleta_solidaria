@@ -1,4 +1,4 @@
-import { ClipboardList, History, LayoutDashboard, Trophy, Truck, type LucideIcon } from "lucide-react";
+import { ClipboardList, History, LayoutDashboard, Recycle, Trophy, Truck, type LucideIcon } from "lucide-react";
 
 export type UserRole = "MORADOR" | "CATADOR";
 
@@ -12,6 +12,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
     { label: "Meu painel", href: "/morador", icon: LayoutDashboard, roles: ["MORADOR"] },
     { label: "Minhas coletas", href: "/morador/coletas", icon: ClipboardList, roles: ["MORADOR"] },
+    { label: "Onde descarto?", href: "/morador/descarte", icon: Recycle, roles: ["MORADOR"] },
     { label: "Coletas disponíveis", href: "/catador/coletas", icon: Truck, roles: ["CATADOR"] },
     { label: "Meu histórico", href: "/catador/historico", icon: History, roles: ["CATADOR"] },
     { label: "Ranking", href: "/ranking", icon: Trophy, roles: ["MORADOR", "CATADOR"] },
